@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import './Modal.scss'
 import { lockScroll } from '../lib/scrollLock.js'
+import ErrorBoundary from './ErrorBoundary.jsx'
 
 // Open modals, innermost last — so Escape closes only the top one when a
 // dialog opens another (e.g. the image cropper over an edit form).
@@ -50,7 +51,8 @@ function Modal({ onClose, label, size, children }) {
         className={`modal__panel panel${size ? ` modal__panel--${size}` : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {children}
+        {/* A crash inside a dialog shows here, not as a blank page. */}
+        <ErrorBoundary onClose={onClose}>{children}</ErrorBoundary>
       </div>
     </div>,
     document.body,

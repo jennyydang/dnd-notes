@@ -1,0 +1,48 @@
+@use '../styles/variables' as *;
+
+.error-boundary {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid $maroon-light;
+  border-radius: $radius;
+  background: $bg-panel;
+  color: $text-light;
+
+  &__title {
+    margin: 0;
+    color: $maroon-text;
+    font-size: 1.2rem;
+  }
+
+  &__text {
+    margin: 0;
+    color: $text-muted;
+  }
+
+  &__message {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: $radius;
+    background: $bg-deep;
+    color: $text-light;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}
+
+// Inside a dialog it already sits on a panel.
+.modal__panel .error-boundary {
+  margin: 0;
+  border: 0;
+  background: none;
+}
