@@ -105,3 +105,9 @@ describe('recordings over the upload limit', () => {
     expect(joined.size).toBe(file.size)
   })
 })
+
+describe('playing a recap', () => {
+  it('has nothing to play when there is no recording (editing a recap must not crash)', () => {
+    expect(rec.playbackSource({ id: 's1', audioPath: null, audioParts: null })).toEqual({ src: null, load: undefined })
+  })
+})
