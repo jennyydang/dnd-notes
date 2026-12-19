@@ -36,6 +36,8 @@ export const needsPlayableCopy = (session) =>
 // What a recap's player plays: the file's link, or — for a recording in
 // pieces, or one this device has to convert — a loader that builds it.
 export function playbackSource(session, { onConverted } = {}) {
+  // No recording yet (e.g. a recap being edited): nothing to play.
+  if (audioPartsOf(session).length === 0) return { src: null, load: undefined }
   if (needsPlayableCopy(session)) {
     return { src: null, load: (onProgress) => makePlayableCopy(session, onProgress).then((blob) => (onConverted?.(), blob)), converting: true }
   }
