@@ -24,7 +24,8 @@ export const AUDIO_SEEK_EVENT = 'dnd-notes-audio-seek'
 const exportLabel = ({ stage, value }) =>
   `${stage === 'converting' ? 'Converting' : 'Preparing'}… ${Math.round(value * 100)}%`
 
-function SessionAudio({ session, onChanged, showTranscript = true }) {
+// `compact`: one slim row (the edit dialog), so the recap keeps the room.
+function SessionAudio({ session, onChanged, showTranscript = true, compact = false }) {
   const rec = useSessionRecorder()
   const fileRef = useRef(null)
   const [busy, setBusy] = useState(false)
@@ -84,6 +85,92 @@ function SessionAudio({ session, onChanged, showTranscript = true }) {
     if (!file) return
     if (session.audioPath && !window.confirm('Replace this session’s recording with this file?')) return
     run(() => uploadAudioFile(session.id, file, setUploading)).finally(() => setUploading(null))
+  }
+
+  const fileInput = <input ref={fileRef} type="file" accept="audio/*" hidden onChange={pickFile} />
+  const errorText = error || (mine && rec.error)
+
+  if (compact) {
+    return (
+      <section className="session-audio session-audio--compact" aria-label="Session recording">
+        <div className="session-audio__row">
+          <Icon name="mic" />
+          {live ? (
+            <span className="session-audio__live" role="status">
+              <span className={`session-audio__dot${rec.status === 'paused' ? ' is-paused' : ''}`} aria-hidden="true" />
+              {rec.status === 'paused' ? 'Paused' : 'Recording'} · {formatDuration(rec.seconds)}
+            </span>
+          ) : mine && rec.status === 'saving' ? (
+            <span className="session-audio__status">Saving…</span>
+          ) : hasAudio ? (
+            <AudioPlayer
+              key={session.audioPath}
+              compact
+              src={source.src}
+              load={source.load}
+              loadingNote={source.converting ? 'Making this recording playable on this device…' : undefined}
+              seconds={session.audioSeconds}
+              label={`${session.title || 'Session'} recording`}
+              marks={session.audioMarks}
+              controlRef={player}
+              onTime={setPosition}
+            />
+          ) : (
+            <span className="session-audio__status">No recording</span>
+          )}
+          <span className="session-audio__tools">
+            {live ? (
+              <button type="button" className="btn btn--text" onClick={() => stopRecording().then(() => onChanged?.())}>
+                <Icon name="stop" /> Stop &amp; save
+              </button>
+            ) : (
+              <>
+                {recordingSupported() && (
+                  <button
+                    type="button"
+                    className="btn btn--text"
+                    onClick={record}
+                    disabled={busy || recorderBusy}
+                    title={hasAudio ? 'Record again (replaces this recording)' : 'Record'}
+                    aria-label={hasAudio ? 'Record again' : 'Record'}
+                  >
+                    <Icon name="mic" />{hasAudio ? '' : ' Record'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn--text"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy}
+                  title={hasAudio ? 'Upload a file (replaces this recording)' : 'Upload audio'}
+                  aria-label={busy ? 'Uploading' : 'Upload audio'}
+                >
+                  <Icon name="upload" />
+                  {uploading?.stage === 'shrinking' ? ` ${Math.round(uploading.value * 100)}%` : busy ? ' …' : hasAudio ? '' : ' Upload'}
+                </button>
+                {hasAudio && (
+                  <button
+                    type="button"
+                    className="btn btn--text session-audio__remove"
+                    disabled={busy}
+                    title="Remove recording"
+                    aria-label="Remove recording"
+                    onClick={() =>
+                      window.confirm('Remove this recording? The audio file is deleted and can’t be recovered.') &&
+                      run(() => removeAudio(session.id, session))
+                    }
+                  >
+                    <Icon name="trash" />
+                  </button>
+                )}
+              </>
+            )}
+          </span>
+        </div>
+        {fileInput}
+        {errorText && <p className="field-error">{errorText}</p>}
+      </section>
+    )
   }
 
   return (
@@ -160,7 +247,7 @@ function SessionAudio({ session, onChanged, showTranscript = true }) {
                 ? 'Uploading…'
                 : 'Upload audio'}
           </button>
-          <input ref={fileRef} type="file" accept="audio/*" hidden onChange={pickFile} />
+          {fileInput}
           {hasAudio && (
             <>
               {['mp3', 'webm'].map((format) => (
@@ -191,7 +278,7 @@ function SessionAudio({ session, onChanged, showTranscript = true }) {
           )}
         </div>
       )}
-      {(error || (mine && rec.error)) && <p className="field-error">{error || rec.error}</p>}
+      {errorText && <p className="field-error">{errorText}</p>}
     </section>
   )
 }
