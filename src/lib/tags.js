@@ -27,6 +27,15 @@ export const TAG_GROUPS = {
   },
   // "%Kraken" — a creature from the Creatures tab.
   creature: { char: '%', tab: 'creatures', noun: 'creature', icon: 'creature', kinds: [] },
+  // "^food Fishcake Pie" — a place's Local flavor (Maps & Places → All
+  // culture): its foods, slang, customs and goods.
+  culture: {
+    char: '^',
+    tab: 'maps',
+    noun: 'culture',
+    icon: 'utensils',
+    kinds: ['Food', 'Drink', 'Slang', 'Saying', 'Custom', 'Festival', 'Goods', 'Other'],
+  },
   // "!event The dragon attacks" — not backed by a table: an event lives
   // only as a chip in its session's recap, and the Timeline tab reads
   // them back out of the notes (so editing the recap edits the timeline).

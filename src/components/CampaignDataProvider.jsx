@@ -23,6 +23,7 @@ function CampaignDataProvider({ campaignId, playerId, children }) {
   const tables = {
     npc: useSupabaseTable('npcs', opts('npc')),
     place: useSupabaseTable('places', opts('place')),
+    culture: useSupabaseTable('culture_entries', opts('culture')),
     quest: useSupabaseTable('quests', opts('quest')),
     lore: useSupabaseTable('lore_entries', opts('lore')),
     loot: useSupabaseTable('loot', opts('loot')),

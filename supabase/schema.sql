@@ -2192,3 +2192,47 @@ begin
     alter publication supabase_realtime add table public.dictionary_terms;
   end if;
 end $$;
+
+-- ── Local flavor (Maps & Places → Places / All culture) ─────────────────
+-- A place's foods, drinks, slang, sayings, customs, festivals and goods.
+-- Shared by the whole campaign. place_ids = the places it's found in
+-- (none = not placed yet). Also made by tagging "^food Fishcake Pie" in
+-- session notes.
+create table if not exists culture_entries (
+  id uuid primary key default gen_random_uuid(),
+  campaign_id uuid not null references campaigns(id) on delete cascade,
+  name text not null,
+  kind text not null default 'Food',
+  price text not null default '',
+  notes text not null default '',
+  place_ids uuid[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+create index if not exists culture_entries_campaign_idx on culture_entries (campaign_id, name);
+
+alter table culture_entries enable row level security;
+drop policy if exists "anon full access culture_entries" on culture_entries;
+create policy "anon full access culture_entries" on culture_entries for all to anon using (true) with check (true);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'culture_entries'
+  ) then
+    alter publication supabase_realtime add table public.culture_entries;
+  end if;
+end $$;
+
+-- Slang moves from the Dictionary to Local flavor (once; safe to re-run).
+insert into culture_entries (campaign_id, name, kind, notes, created_at)
+select d.campaign_id, d.term, 'Slang',
+       concat_ws(E'\n', nullif(d.meaning, ''), nullif(d.notes, '')),
+       d.created_at
+from dictionary_terms d
+where d.kind = 'Slang'
+  and not exists (
+    select 1 from culture_entries c
+    where c.campaign_id = d.campaign_id and c.name = d.term and c.kind = 'Slang'
+  );
+delete from dictionary_terms where kind = 'Slang';

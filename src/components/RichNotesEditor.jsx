@@ -13,7 +13,7 @@ import Icon from './Icon.jsx'
 import './RichNotesEditor.scss'
 import { ListShortcuts } from '../lib/listShortcuts.js'
 
-const GROUP_ORDER = ['person', 'place', 'lore', 'loot', 'creature', 'event']
+const GROUP_ORDER = ['person', 'place', 'culture', 'lore', 'loot', 'creature', 'event']
 
 const MAX_SUGGESTIONS = 6
 // Names can have spaces ("Elandra Voss"), so the suggestion stays open
@@ -25,6 +25,7 @@ const MAX_EVENT_WORDS = 25
 
 const npcFromRow = (r) => ({ id: r.id, label: r.name, kind: null })
 const placeFromRow = (r) => ({ id: r.id, label: r.name, kind: matchKind('place', r.kind) })
+const cultureFromRow = (r) => ({ id: r.id, label: r.name, kind: matchKind('culture', r.kind) })
 const loreFromRow = (r) => ({ id: r.id, label: r.title, kind: matchKind('lore', r.category) })
 const lootFromRow = (r) => ({ id: r.id, label: r.item, kind: matchKind('loot', r.kind) })
 const creatureFromRow = (r) => ({ id: r.id, label: r.name, kind: matchKind('creature', r.kind) })
@@ -138,6 +139,7 @@ export function RichNotesEditor({
   const tables = {
     person: useSupabaseTable('npcs', { fromRow: npcFromRow, orderBy: 'name', filters }),
     place: useSupabaseTable('places', { fromRow: placeFromRow, orderBy: 'name', filters }),
+    culture: useSupabaseTable('culture_entries', { fromRow: cultureFromRow, orderBy: 'name', filters }),
     lore: useSupabaseTable('lore_entries', { fromRow: loreFromRow, orderBy: 'title', filters }),
     loot: useSupabaseTable('loot', { fromRow: lootFromRow, orderBy: 'item', filters }),
     creature: useSupabaseTable('creatures', { fromRow: creatureFromRow, orderBy: 'name', filters }),
@@ -157,12 +159,27 @@ export function RichNotesEditor({
     const payload = {
       person: { name, met_at: origin },
       place: { name, kind, notes: '' },
+      // Found in the places tagged in the same paragraph ("…a bowl of
+      // ^food Fishcake Pie in #city Waterdeep").
+      culture: { name, kind: kind || 'Other', notes: '', price: '', place_ids: placesNearCursor() },
       lore: { title: name, category: kind, notes: '' },
       loot: { item: name, kind, found_at: origin, holder: '', notes: '' },
       creature: { name, kind: 'Creature', notes: '' },
     }[group]
     // addItem broadcasts the change, so the target tab updates too.
     return tables[group].addItem(payload)
+  }
+
+  // Places tagged in the paragraph being written.
+  const editorRef = useRef(null)
+  function placesNearCursor() {
+    const ed = editorRef.current
+    if (!ed) return []
+    const ids = new Set()
+    ed.state.selection.$from.parent.descendants((node) => {
+      if (node.type.name === 'mention' && node.attrs.mentionSuggestionChar === '#' && node.attrs.id) ids.add(node.attrs.id)
+    })
+    return [...ids]
   }
 
   const [menu, setMenu] = useState(null)
@@ -266,6 +283,8 @@ export function RichNotesEditor({
     },
   })
 
+  editorRef.current = editor
+
   // Only reload the document when the value changes from outside (e.g.
   // Quick View seeding the form after mount) — not on our own onUpdate
   // echoes, which would reset the cursor on every keystroke.
@@ -356,7 +375,7 @@ export function RichNotesEditor({
       <EditorContent editor={editor} className="rich-notes__body" />
 
       <p className="rich-notes__hint">
-        Tag with <kbd>@</kbd> person, <kbd>#</kbd> place, <kbd>~</kbd> lore, <kbd>$</kbd> loot, <kbd>%</kbd> creature —
+        Tag with <kbd>@</kbd> person, <kbd>#</kbd> place, <kbd>~</kbd> lore, <kbd>$</kbd> loot, <kbd>%</kbd> creature, <kbd>^</kbd> culture (<kbd>^food</kbd>, <kbd>^slang</kbd>…) —
         e.g. <kbd>#city Waterdeep</kbd>. New ones are added to their tab automatically.{' '}
         <kbd>!event</kbd> adds a moment to the Timeline.
       </p>

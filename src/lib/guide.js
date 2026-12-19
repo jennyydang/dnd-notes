@@ -190,7 +190,7 @@ export const GUIDE = [
         where: 'Recaps and quick notes',
         steps: [
           'Type a symbol and pick from the list, or choose **+ New …** to create the entry on the spot:',
-          '`@` people · `#` places (`#city`, `#dungeon`…) · `~` lore, factions and clues · `$` loot · `%` creatures · `!event` timeline events.',
+          '`@` people · `#` places (`#city`, `#dungeon`…) · `^` culture (`^food`, `^slang`, `^festival`… — found in the places tagged in the same paragraph) · `~` lore, factions and clues · `$` loot · `%` creatures · `!event` timeline events.',
           'A tag becomes a chip; tap it to open the entry. A session lists its tags under People Met, Places Visited, Lore, Loot Found, Creatures and Events.',
         ],
         tips: [
@@ -247,7 +247,10 @@ export const GUIDE = [
           'Drag **Pin** (or **Zoom area**) from the tray onto the map. Give a pin a type (Event, Town, Dungeon, Quest, Danger), a photo and a linked NPC, place, quest or lore entry. Filter pins by type.',
           'Drag **Party** onto the map and move it as you travel. **Show journey** draws the trail; **Undo last move** and **Clear trail** fix it.',
           'Press and hold a spot to ping it for everyone looking at the map.',
-          '**+ Add Place** keeps a list of places; **Show on map** jumps to a pinned one.',
+          'Switch between **Maps**, **Places** and **All culture** at the top.',
+          '**Places** lists every place by kind; pick one for its page: what it’s like, its **Local flavor** (food & drink, slang & sayings, customs & festivals, crafts & goods), the people met there and the sessions it came up in. **+** adds a place.',
+          'On a place’s page, **+ Add** puts a food, saying, custom or good on its Local flavor — with a price if it has one, and every other place it’s found in.',
+          '**All culture** is the whole encyclopedia: filter by type, search, and sort A–Z, by place or newest. Tap a place name to jump to its page.',
         ],
       },
       {

@@ -79,6 +79,7 @@ function SessionPartyPanel({ campaignId }) {
 const MENTION_SECTIONS = [
   { group: 'person', title: 'People Met', tabLabel: 'NPCs' },
   { group: 'place', title: 'Places Visited', tabLabel: 'Maps' },
+  { group: 'culture', title: 'Local Flavor', tabLabel: 'Maps & Places' },
   { group: 'lore', title: 'Lore', tabLabel: 'Lore' },
   { group: 'loot', title: 'Loot Found', tabLabel: 'Loot' },
   { group: 'creature', title: 'Creatures', tabLabel: 'Creatures' },

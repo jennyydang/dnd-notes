@@ -161,6 +161,21 @@ ENTITY_TYPES.creature = {
   }),
 }
 
+// A place's Local flavor: foods, slang, customs, goods (culture.js).
+ENTITY_TYPES.culture = {
+  table: 'culture_entries',
+  label: 'Culture',
+  plural: 'Culture',
+  icon: 'utensils',
+  tab: 'maps',
+  normalize: (r) => ({
+    title: text(r.name),
+    subtitle: [r.kind, r.price].filter(Boolean).join(' · '),
+    body: plain(r.notes),
+    tags: [r.kind].filter(Boolean),
+  }),
+}
+
 // Words in the world's dictionary.
 ENTITY_TYPES.term = {
   table: 'dictionary_terms',

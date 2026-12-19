@@ -5,6 +5,7 @@ import {
   NotebookPen, Pause, PawPrint, Pencil, Pin, Play, Plus, RefreshCw, Rows3, ScrollText, Search, Send, Shield, ShieldCheck, Skull,
   Sparkles, Speech, SquareCheck, Star, Swords, Target, Trash2, TrendingUp, TriangleAlert, User, Users, VenetianMask, WifiOff, Wrench, X, Zap,
   ZoomIn, Check, Vote, Network, ListTree, Database, Minimize2, Footprints, Hand, Shirt, Sword, Circle, Ribbon, Wind,
+  Utensils, PartyPopper, ShoppingBag, MessageSquareQuote,
 } from 'lucide-react'
 
 // The app's icon set (Grimoire: no emoji in the UI). Line icons from
@@ -28,6 +29,10 @@ const ICONS = {
   clipboard: Clipboard,
   close: X,
   coins: Coins,
+  utensils: Utensils,
+  party: PartyPopper,
+  bag: ShoppingBag,
+  quote: MessageSquareQuote,
   compass: Compass,
   creature: PawPrint,
   crown: Crown,

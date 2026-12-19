@@ -6,6 +6,7 @@ const CAMPAIGN_TABLES = [
   'npcs',
   'creatures',
   'places',
+  'culture_entries',
   'loot',
   'quests',
   'party_members',

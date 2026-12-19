@@ -1,9 +1,10 @@
 import { indexLetter } from './wiki.js'
 
 // The world's dictionary: its own words (invented vocabulary, titles,
-// phrases) and how to say the names in it.
+// phrases) and how to say the names in it. Slang lives with the place
+// it's heard in (culture.js).
 
-export const TERM_KINDS = ['Word', 'Name', 'Place name', 'Title', 'Phrase', 'Oath or curse', 'Magic word', 'Slang', 'Other']
+export const TERM_KINDS = ['Word', 'Name', 'Place name', 'Title', 'Phrase', 'Oath or curse', 'Magic word', 'Other']
 
 export const LANGUAGES = [
   'Common', 'Dwarvish', 'Elvish', 'Giant', 'Gnomish', 'Goblin', 'Halfling', 'Orc',

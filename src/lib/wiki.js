@@ -7,8 +7,8 @@ import { entityKey } from './entities.js'
 // every session recap and quick note that tags it (or names it), in the
 // order they happened, with the lines around it.
 
-export const WIKI_TYPES = ['npc', 'place', 'lore', 'loot', 'creature', 'quest']
-const MENTION_TYPES = { person: 'npc', place: 'place', lore: 'lore', loot: 'loot', creature: 'creature' }
+export const WIKI_TYPES = ['npc', 'place', 'culture', 'lore', 'loot', 'creature', 'quest']
+const MENTION_TYPES = { person: 'npc', place: 'place', culture: 'culture', lore: 'lore', loot: 'loot', creature: 'creature' }
 const SNIPPET = 240
 const SNIPPETS_PER_SOURCE = 3
 
@@ -44,7 +44,7 @@ function tagsIn(blockHtml) {
 }
 
 // Quick-note tag tokens: {{tag:@|id|kind|label}}.
-const NOTE_TOKEN = /\{\{tag:([@#~$%!])\|([^|}]*)\|([^|}]*)\|([^}]*)\}\}/g
+const NOTE_TOKEN = /\{\{tag:([@#~$%^!])\|([^|}]*)\|([^|}]*)\|([^}]*)\}\}/g
 function noteBlocks(content) {
   return String(content || '')
     .split('\n')

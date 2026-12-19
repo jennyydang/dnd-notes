@@ -187,6 +187,16 @@
     }
   }
 
+  &--culture {
+    background: rgba(#c2703d, 0.28);
+    border: 1px solid rgba(#e0955f, 0.85);
+    color: #f6d9c2;
+
+    &::before {
+      @include line-icon('utensils');
+    }
+  }
+
   &--lore {
     background: fade($gray-light, 0.3);
     border: 1px solid fade($gray-light, 0.9);
