@@ -241,7 +241,7 @@ function SessionNotesTab({ campaignId, campaignName, playerId, onOpenTab, addReq
             straight away, separately from the notes' Save Changes. */}
         {editingSession && (
           // No transcript in the edit form: its "Add to recap" would race the form’s own notes.
-          <SessionAudio session={editingSession} onChanged={() => refetch({ silent: true })} showTranscript={false} />
+          <SessionAudio session={editingSession} onChanged={() => refetch({ silent: true })} showTranscript={false} compact />
         )}
       </SessionNoteForm>
     )

@@ -708,3 +708,62 @@
     }
   }
 }
+
+// The edit dialog's recording: one slim row, so the recap keeps the room.
+.session-audio--compact {
+  gap: 0.3rem;
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+
+  .session-audio__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    color: $gold-light;
+    font-size: 0.85rem;
+
+    > .audio-player {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+  }
+
+  .session-audio__status {
+    flex: 1;
+    color: $text-muted;
+  }
+
+  .session-audio__live {
+    flex: 1;
+    gap: 0.45rem;
+  }
+
+  .session-audio__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    margin-left: auto;
+
+    .btn {
+      padding: 0.35rem 0.5rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  .session-audio__remove {
+    margin-left: 0;
+  }
+
+  .field-error {
+    margin: 0;
+  }
+}
+
+// In the edit dialog the recap fills most of the screen.
+.modal__panel .session-notes {
+  --rich-notes-min-height: max(20rem, 52vh);
+}
