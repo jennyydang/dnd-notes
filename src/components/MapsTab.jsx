@@ -3,6 +3,7 @@ import { useSupabaseTable } from '../hooks/useSupabaseTable.js'
 import { getPublicUrl, removeImage, uploadImage } from '../lib/storage.js'
 import WorldMapViewer from './WorldMapViewer.jsx'
 import PlacesSection from './PlacesSection.jsx'
+import CultureView from './CultureView.jsx'
 import Icon from './Icon.jsx'
 import './MapsTab.scss'
 import { confirmDelete } from '../lib/confirm.js'
@@ -10,6 +11,22 @@ import { onMapFocus, takeMapFocus } from '../lib/mapFocus.js'
 import { CampaignDataContext } from '../hooks/useCampaignData.js'
 
 const BUCKET = 'maps'
+
+// Maps | Places | All culture — remembered on this device.
+const VIEW_KEY = 'dnd-notes-maps-view'
+const VIEWS = [
+  ['maps', 'map', 'Maps'],
+  ['places', 'pin', 'Places'],
+  ['culture', 'utensils', 'All culture'],
+]
+function readView() {
+  try {
+    const stored = localStorage.getItem(VIEW_KEY)
+    return VIEWS.some(([id]) => id === stored) ? stored : 'maps'
+  } catch {
+    return 'maps'
+  }
+}
 
 const fromRow = (r) => ({
   id: r.id,
@@ -37,7 +54,24 @@ function MapsTab({ campaignId }) {
   const campaignData = useContext(CampaignDataContext)
   const [focus, setFocus] = useState(() => takeMapFocus())
   const [focusMarkerId, setFocusMarkerId] = useState(null)
+  const [view, setViewState] = useState(() => (focus ? 'maps' : readView()))
+  const [placeId, setPlaceId] = useState(null)
+  function setView(next) {
+    setViewState(next)
+    try {
+      localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      // not remembered
+    }
+  }
+  function openPlace(id) {
+    setPlaceId(id)
+    setView('places')
+  }
   useEffect(() => onMapFocus(() => setFocus(takeMapFocus())), [])
+  useEffect(() => {
+    if (focus) setViewState('maps')
+  }, [focus])
   useEffect(() => {
     if (!focus || loading) return
     // A pin on a zoom area's map: climb to the top-level map and fly to
@@ -135,73 +169,93 @@ function MapsTab({ campaignId }) {
 
   return (
     <section className="maps-tab">
-      <div className="maps-tab__toolbar">
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          + Add Map Image
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={handleFilesSelected}
-        />
+      <div className="view-toggle maps-tab__switch" role="group" aria-label="Maps and places view">
+        {VIEWS.map(([id, icon, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            className={`view-toggle__btn${view === id ? ' view-toggle__btn--active' : ''}`}
+            onClick={() => setView(id)}
+          >
+            <Icon name={icon} /> <span className="view-toggle__label">{label}</span>
+          </button>
+        ))}
       </div>
 
-      {uploadError && <p className="empty-state empty-state--error">{uploadError}</p>}
-      {loading && <p className="empty-state">Loading…</p>}
-      {error && <p className="empty-state empty-state--error">{error}</p>}
+      {view === 'places' && <PlacesSection campaignId={campaignId} placeId={placeId} onSelectPlace={setPlaceId} />}
+      {view === 'culture' && <CultureView campaignId={campaignId} onOpenPlace={openPlace} />}
 
-      {!loading && !error && topLevelMaps.length === 0 && (
-        <p className="empty-state">
-          No maps yet. Add images your DM has shared to keep track of where
-          your party has been.
-        </p>
+      {view === 'maps' && (
+        <>
+          <div className="maps-tab__toolbar">
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              + Add Map Image
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={handleFilesSelected}
+            />
+          </div>
+
+          {uploadError && <p className="empty-state empty-state--error">{uploadError}</p>}
+          {loading && <p className="empty-state">Loading…</p>}
+          {error && <p className="empty-state empty-state--error">{error}</p>}
+
+          {!loading && !error && topLevelMaps.length === 0 && (
+            <p className="empty-state">
+              No maps yet. Add images your DM has shared to keep track of where
+              your party has been.
+            </p>
+          )}
+
+          {!loading && !error && topLevelMaps.length > 0 && (
+            <div className="maps-tab__grid">
+              {topLevelMaps.map((map) => (
+                <figure className="map-card" key={map.id}>
+                  <button
+                    type="button"
+                    className="map-card__image-btn"
+                    onClick={() => openMap(map)}
+                  >
+                    <img src={map.src} alt={map.caption || 'Campaign map'} />
+                  </button>
+                  {map.isWorldMap && <span className="map-card__world-badge">Interactive</span>}
+                  <div className="map-card__name-row">
+                    <span className={`map-card__name${map.caption ? '' : ' map-card__name--empty'}`}>
+                      {map.caption || 'Untitled map'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="map-card__world-toggle btn btn--text"
+                    onClick={() => (map.isWorldMap ? unsetWorldMap(map) : setWorldMap(map))}
+                  >
+                    {map.isWorldMap ? 'Unset Interactive Map' : 'Set as Interactive Map'}
+                  </button>
+                  <button
+                    type="button"
+                    className="map-card__remove"
+                    onClick={() => removeMap(map)}
+                    aria-label={`Remove ${map.caption || 'map'}`}
+                  >
+                    &times;
+                  </button>
+                </figure>
+              ))}
+            </div>
+          )}
+
+        </>
       )}
-
-      {!loading && !error && topLevelMaps.length > 0 && (
-        <div className="maps-tab__grid">
-          {topLevelMaps.map((map) => (
-            <figure className="map-card" key={map.id}>
-              <button
-                type="button"
-                className="map-card__image-btn"
-                onClick={() => openMap(map)}
-              >
-                <img src={map.src} alt={map.caption || 'Campaign map'} />
-              </button>
-              {map.isWorldMap && <span className="map-card__world-badge">Interactive</span>}
-              <div className="map-card__name-row">
-                <span className={`map-card__name${map.caption ? '' : ' map-card__name--empty'}`}>
-                  {map.caption || 'Untitled map'}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="map-card__world-toggle btn btn--text"
-                onClick={() => (map.isWorldMap ? unsetWorldMap(map) : setWorldMap(map))}
-              >
-                {map.isWorldMap ? 'Unset Interactive Map' : 'Set as Interactive Map'}
-              </button>
-              <button
-                type="button"
-                className="map-card__remove"
-                onClick={() => removeMap(map)}
-                aria-label={`Remove ${map.caption || 'map'}`}
-              >
-                &times;
-              </button>
-            </figure>
-          ))}
-        </div>
-      )}
-
-      <PlacesSection campaignId={campaignId} />
 
       {lightboxMap && (
         <div

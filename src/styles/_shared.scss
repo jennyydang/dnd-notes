@@ -242,6 +242,12 @@
     color: $gray-text;
   }
 
+  &--culture {
+    background: rgba(#c2703d, 0.28);
+    border: 1px solid rgba(#e0955f, 0.85);
+    color: #f6d9c2;
+  }
+
   &--loot {
     background: fade($gold, 0.18);
     border: 1px solid fade($gold, 0.8);

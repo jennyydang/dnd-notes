@@ -10,7 +10,7 @@ const MAX_LOOT = 6
 
 // Tags in a recap read as "@Ismark" / "#Barovia" in plain text; on the
 // card (and read aloud) they should just be names.
-const TAG_PREFIX = /(^|[\s(“"'])[@#~$!](?=\p{L})/gu
+const TAG_PREFIX = /(^|[\s(“"'])[@#~$^!](?=\p{L})/gu
 
 // The opening of the recap, whole lines only where possible.
 export function recapExcerpt(text) {

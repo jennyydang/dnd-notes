@@ -11,7 +11,7 @@ import './SessionReel.scss'
 
 const STEP_MS = 2200
 const KIND_ICON = { mark: 'bookmark', vote: 'vote', quest: 'quest' }
-const ENTITY_TYPE = { person: 'npc', place: 'place', lore: 'lore', loot: 'loot', creature: 'creature', quest: 'quest' }
+const ENTITY_TYPE = { person: 'npc', place: 'place', culture: 'culture', lore: 'lore', loot: 'loot', creature: 'creature', quest: 'quest' }
 
 // A session at a glance: who they met, where they went, what they found
 // and faced (in the order the recap tells it), the recording's bookmarks,

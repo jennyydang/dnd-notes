@@ -10,7 +10,7 @@ import { groupForChar } from './tags.js'
 // the notes into a recap — so it lands in "People Met", the Timeline and
 // the Connections web like one typed in the editor.
 
-const TOKEN = /\{\{tag:([@#~$%!])\|([^|}]*)\|([^|}]*)\|([^}]*)\}\}/g
+const TOKEN = /\{\{tag:([@#~$%^!])\|([^|}]*)\|([^|}]*)\|([^}]*)\}\}/g
 const clean = (s) => String(s ?? '').replace(/[|{}]/g, ' ').replace(/\s+/g, ' ').trim()
 
 export function tagToken({ char, id, label, kind = '' }) {

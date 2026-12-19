@@ -35,6 +35,11 @@ function articleFacts(e) {
       ]
     case 'place':
       return [['Kind', r.kind]]
+    case 'culture':
+      return [
+        ['Kind', r.kind],
+        ['Price', r.price],
+      ]
     case 'lore':
       return [
         ['Category', r.category],
@@ -78,10 +83,10 @@ function articleImage(e) {
 function Snippet({ text, terms }) {
   const words = terms.filter(Boolean)
   if (!words.length) return <>{text}</>
-  const re = new RegExp(`([@#~$%]?(?:${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))`, 'g')
+  const re = new RegExp(`([@#~$%^]?(?:${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))`, 'g')
   return (
     <>
-      {text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part.replace(/^[@#~$%]/, '')}</mark> : part.replace(/(^|\s)[@#~$%](?=\S)/g, '$1')))}
+      {text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part.replace(/^[@#~$%^]/, '')}</mark> : part.replace(/(^|\s)[@#~$%^](?=\S)/g, '$1')))}
     </>
   )
 }
