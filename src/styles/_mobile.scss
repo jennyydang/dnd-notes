@@ -98,13 +98,18 @@
 // that, without changing how they look on a desktop.
 @media (hover: none) and (pointer: coarse) {
   :root {
-    .btn,
     .view-toggle__btn,
     .tab-nav__item,
     .chip,
     .entity-chip__open,
     .account-menu__dropdown .btn {
       min-height: 44px;
+    }
+
+    // Buttons: a little under 44px so they don't look oversized on a
+    // tablet, still comfortably tappable.
+    .btn {
+      min-height: 40px;
     }
 
     .icon-btn,
